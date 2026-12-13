@@ -1,0 +1,10 @@
+# qnx-bootlab Phase 1 - mkifs smoke test (QNX SDP 8.0, x86_64, multiboot)
+# Purpose: only verify that mkifs on the Windows host builds an .ifs from a .build.
+# Source pattern: QNX "From The Board Up #2 - Create a Basic Image" minimal buildfile.
+[virtual=x86_64,multiboot] boot = {
+    startup-x86 -D 8250
+    procnto-smp-instr
+}
+[+script] init = {
+    display_msg "qnx-bootlab mkifs smoke OK"
+}

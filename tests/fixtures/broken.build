@@ -1,0 +1,18 @@
+# Deliberately broken buildfile — most audit rules should fire on it.
+# Used by tests/test_audit.py and by the demo (break -> flag -> fix -> clean).
+[search=./hostfiles]
+[virtual=x86_64,multiboot] boot = {
+    startup-x86 -D 8250
+    procnto
+    devb-ahci
+}
+[+script] .script = {
+    display_msg "broken demo"
+    io-pkt-v4-hc -d /lib/dll/devnp-abc100.so
+    missing-tool --help
+}
+[perms=0666] /bin/broken-script
+[perms=4777] /sbin/setuid-tool
+[perms=0755] /sbin/devb-ahci
+[perms=0755] /bin/good-tool
+missing-host-file.bin
