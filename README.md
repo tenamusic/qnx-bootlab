@@ -11,27 +11,62 @@ the official QNX documentation it is grounded in.
 
 An on-target companion (`bootinfo`, C, built with the QNX SDP) prints the
 booted target's startup/system facts so a report can be cross-checked
-against the live system (QEMU or Raspberry Pi 4).
+against the live system.
 
-## Status (2026-12-06)
+**Demo video (72 s):** https://youtu.be/7oYlUdiZdP8 — broken buildfile
+audits NO-GO, the fixed image audits clean, and `bootinfo` runs on a live
+QNX 8.0 target in QEMU.
 
-Core tool implemented (Phase 1 + Phase 2 audit rules, ahead of the
-Dec 5–9 window): `src/qnx_bootlab/` parses mkifs buildfiles, resolves
-the image manifest, runs 9 audit rules (BOOT-001–004, PERM-001–002,
-FILE-001, DEV-001, SCRIPT-001 — see `DESIGN.md`), and emits a single
-HTML report. Unit tests: 23/23 passing
-(`python -m unittest discover -s tests -v`); the real `mkifs-smoke`
-buildfile audits clean (GO, exit 0) and the deliberately broken fixture
-audits NO-GO (6 errors, 5 warnings, 1 info, exit 2).
+## Run it (host tool)
 
-Still to verify on the user's PC (needs the SDP): `bootinfo` C companion
-(`src/bootinfo/bootinfo.c`, draft — not yet compiled with qcc), running
-the tool against a real sample buildfile, and the end-to-end demo
-(break → flag → fix → clean report → bootinfo output from QEMU).
-Verification requires the user's myQNX free non-commercial SDP 8.0 license
-and install on their Windows PC.
+Requirements: Python 3 (standard library only, no third-party packages).
+Runs on Windows, macOS and Linux; no QNX SDP is needed for the auditor
+itself.
+
+```sh
+# audit a buildfile (exit 0 = GO, 1 = GO WITH RISKS, 2 = NO-GO)
+PYTHONPATH=src python -m qnx_bootlab.cli path/to/image.build --out report.html
+
+# try the bundled fixtures
+PYTHONPATH=src python -m qnx_bootlab.cli tests/fixtures/smoke.build    # GO, exit 0
+PYTHONPATH=src python -m qnx_bootlab.cli tests/fixtures/broken.build   # NO-GO, exit 2
+
+# unit tests (23 tests)
+PYTHONPATH=src python -m unittest discover -s tests -v
+```
+
+On Windows cmd, replace `PYTHONPATH=src` with `set PYTHONPATH=src &&`.
+
+## Build the on-target companion (`bootinfo`)
+
+- **QNX version:** QNX SDP 8.0 (QNX Everywhere free non-commercial license)
+- **Target:** QEMU x86_64 (Quick Start Target Image); Raspberry Pi 4 also works
+- **Toolchain:** `qcc` from the SDP (GCC 12 based)
+
+```bat
+:: after running qnxsdp-env.bat from your SDP install
+qcc -o bootinfo src\bootinfo\bootinfo.c
+```
+
+Copy `bootinfo` onto the booted target (or bake it into the image) and run
+it there; it prints the kernel version, boot time, memory and the processes
+started from the image.
+
+## Status (2026-12-14)
+
+- Auditor complete: `src/qnx_bootlab/` parses mkifs buildfiles, resolves
+  the image manifest, runs 9 audit rules (BOOT-001–004, PERM-001–002,
+  FILE-001, DEV-001, SCRIPT-001 — see `DESIGN.md`), and emits a single
+  self-contained HTML report.
+- Unit tests: 23/23 passing. The real `mkifs-smoke` buildfile audits clean
+  (GO, exit 0); the deliberately broken fixture audits NO-GO
+  (6 errors, 5 warnings, 1 info, exit 2).
+- Verified end to end on 2026-12-14: `bootinfo` compiled with `qcc`
+  (SDP 8.0) and run on a QNX 8.0 target booted in QEMU x86_64, as shown in
+  the demo video above.
 
 ## Entry
 
 **QNX Global Hackathon** (Devpost), category *Developer Tooling & Host
-Tools*. Submission deadline: **Dec 16, 2026, 04:00 JST** (submit by Dec 15 JST).
+Tools*. Submission deadline: **Dec 16, 2026, 04:00 JST**.
+Step-by-step walkthrough: [`CODELAB.md`](CODELAB.md).
